@@ -25,6 +25,8 @@ import { SignupComponent } from './pages/signup/signup.component';
 import { ForgotPasswordComponent } from './pages/forgot-password/forgot-password.component';
 import { VerifyCodeComponent } from './pages/verify-code/verify-code.component';
 import { ResetPasswordComponent } from './pages/reset-password/reset-password.component';
+import { ProductListingComponent } from './pages/product-listing/product-listing.component';
+import { HomeComponent } from './pages/home/home.component';
 
 @NgModule({
   declarations: [
@@ -46,7 +48,9 @@ import { ResetPasswordComponent } from './pages/reset-password/reset-password.co
     SignupComponent,
     ForgotPasswordComponent,
     VerifyCodeComponent,
-    ResetPasswordComponent
+    ResetPasswordComponent,
+    ProductListingComponent,
+    HomeComponent
   ],
   imports: [
     BrowserModule,

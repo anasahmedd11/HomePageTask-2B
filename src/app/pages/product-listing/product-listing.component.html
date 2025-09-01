@@ -1,0 +1,220 @@
+<div class="container product-listing-page">
+  <div class="row">
+    <!-- Left Sidebar - Filters -->
+    <div class="col-12 col-lg-3">
+      
+      <!-- Search Filter Section -->
+      <div class="filter-card">
+        <h5 class="filter-title">Search</h5>
+        <div class="search-input-container">
+          <input 
+            type="text" 
+            class="form-control search-input" 
+            placeholder="Search By The Name"
+            #searchInput
+            (input)="filterResults(searchInput.value)">
+        </div>
+      </div>
+
+      <!-- Category Filter Section -->
+      <div class="filter-card">
+        <h5 class="filter-title">Category</h5>
+        <div class="filter-options">
+          <div class="filter-option" *ngFor="let category of categories">
+            <div class="form-check">
+              <input 
+                class="form-check-input" 
+                type="checkbox" 
+                [id]="'category-' + category"
+                (change)="filterByCategory(category, $any($event.target).checked)">
+              <label class="form-check-label" [for]="'category-' + category">
+                {{ category | titlecase }} ({{ getProductCount(category) }})
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Brand Filter Section -->
+      <div class="filter-card">
+        <h5 class="filter-title">Brands</h5>
+        <div class="filter-options">
+          <div class="filter-option" *ngFor="let brand of brands">
+            <div class="form-check">
+              <input 
+                class="form-check-input" 
+                type="checkbox" 
+                [id]="'brand-' + brand">
+              <label class="form-check-label" [for]="'brand-' + brand">
+                {{ brand }} (8)
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Price Range Filter Section -->
+      <div class="filter-card">
+        <h5 class="filter-title">Price Range</h5>
+        <div class="price-slider-container">
+          <div class="price-display mb-2">
+            <span class="price-range-text">{{ minPrice | currency:'USD':'symbol':'1.0-0' }} - {{ maxPrice | currency:'USD':'symbol':'1.0-0' }}</span>
+          </div>
+          <div class="range-slider">
+            <input 
+              type="range" 
+              [(ngModel)]="minPrice" 
+              (input)="filterByPrice()" 
+              [min]="priceRange.min" 
+              [max]="priceRange.max" 
+              [step]="priceRange.step"
+              class="range-min">
+            <input 
+              type="range" 
+              [(ngModel)]="maxPrice" 
+              (input)="filterByPrice()" 
+              [min]="priceRange.min" 
+              [max]="priceRange.max" 
+              [step]="priceRange.step"
+              class="range-max">
+          </div>
+        </div>
+      </div>
+
+      <!-- Sales Filter Section -->
+      <div class="filter-card">
+        <h5 class="filter-title">Sales</h5>
+        <div class="filter-options">
+          <div class="filter-option" *ngFor="let saleOption of salesOptions">
+            <div class="form-check">
+              <input 
+                class="form-check-input" 
+                type="checkbox" 
+                [id]="'sale-' + saleOption">
+              <label class="form-check-label" [for]="'sale-' + saleOption">
+                {{ saleOption }} (8)
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ratings Filter Section -->
+      <div class="filter-card">
+        <h5 class="filter-title">Ratings</h5>
+        <div class="filter-options">
+          <div class="filter-option" *ngFor="let rating of ratingOptions">
+            <div class="form-check">
+              <input 
+                class="form-check-input" 
+                type="checkbox" 
+                [id]="'rating-' + rating">
+              <label class="form-check-label" [for]="'rating-' + rating">
+                <div class="star-rating-filter">
+                  <i *ngFor="let star of getStarArray(rating)" 
+                     [class]="star ? 'fas fa-star' : 'far fa-star'">
+                  </i>
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right Side - Product Grid -->
+    <div class="col-12 col-lg-9">
+      <div class="products-section">
+        
+        <!-- Products Grid -->
+        <div class="products-grid">
+          <div class="row g-4">
+            <div class="col-lg-4 col-md-6" *ngFor="let product of paginatedProducts; let index = index">
+              <div class="product-card">
+                <!-- Product Tags -->
+                <div class="product-tag" 
+                     [ngClass]="{
+                       'tag-new': (index % 3) === 0,
+                       'tag-out-of-stock': (index % 3) === 1,
+                       'tag-hot': (index % 3) === 2
+                     }">
+                  <span *ngIf="(index % 3) === 0">NEW</span>
+                  <span *ngIf="(index % 3) === 1">OUT OF STOCK</span>
+                  <span *ngIf="(index % 3) === 2">HOT</span>
+                </div>
+
+                <!-- Product Image -->
+                <div class="product-image">
+                  <img [src]="product.image" [alt]="product.title">
+                </div>
+
+                <!-- Product Info -->
+                <div class="product-info">
+                  <h5 class="product-title">{{ truncateTitle(product.title) }}</h5>
+                  
+                  <!-- Star Rating -->
+                  <div class="star-rating">
+                    <i *ngFor="let filled of getStarArray(product.rating.rate)" 
+                       [class]="filled ? 'fas fa-star' : 'far fa-star'">
+                    </i>
+                  </div>
+
+                  <!-- Price and Cart -->
+                  <div class="product-footer">
+                    <div class="price-section">
+                      <span class="current-price">${{ product.price }}</span>
+                      <span class="original-price">${{ (product.price * 1.4) | number:'1.2-2' }}</span>
+                    </div>
+                    <button class="cart-btn">
+                      <i class="bi bi-bag"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pagination -->
+          <div class="pagination-container" *ngIf="filteredProducts.length > 0">
+            <nav aria-label="Product pagination">
+              <ul class="pagination justify-content-center">
+                <!-- Previous button -->
+                <li class="page-item" [class.disabled]="currentPage === 1">
+                  <a class="page-link" href="#" (click)="$event.preventDefault(); currentPage = currentPage - 1; updatePaginatedProducts();" aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                  </a>
+                </li>
+                
+                <!-- Page numbers -->
+                <li class="page-item" *ngFor="let page of getPageNumbers()" [class.active]="page === currentPage">
+                  <a class="page-link" href="#" (click)="$event.preventDefault(); currentPage = page; updatePaginatedProducts();">{{ page }}</a>
+                </li>
+                
+                <!-- Next button -->
+                <li class="page-item" [class.disabled]="currentPage === getTotalPages()">
+                  <a class="page-link" href="#" (click)="$event.preventDefault(); currentPage = currentPage + 1; updatePaginatedProducts();" aria-label="Next">
+                    <span aria-hidden="true">&raquo;</span>
+                  </a>
+                </li>
+              </ul>
+            </nav>
+          </div>
+
+          <!-- No Products Found -->
+          <div class="no-products" *ngIf="filteredProducts.length === 0">
+            <div class="no-products-content">
+              <i class="fas fa-search"></i>
+              <h5>No products found</h5>
+              <p>Try adjusting your filters or search terms</p>
+              <button class="btn btn-primary" (click)="clearAllFilters()">
+                Clear All Filters
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
